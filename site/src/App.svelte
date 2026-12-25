@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte'
   import { REPO } from './links'
   import icon from './assets/icon.webp'
   import peek from './assets/peek.webp'
@@ -9,6 +10,15 @@
   import Dither from './lib/Dither.svelte'
   import Mac from './lib/Mac.svelte'
   import Merge from './lib/Merge.svelte'
+
+  const LINKS = [['island', 'Island'], ['features', 'Features'], ['light', 'Built in Rust'], ['install', 'Build it']]
+  let y = $state(0), here = $state(''), menu = $state(false)
+  onMount(() => {
+    // The link for the section in the middle of the window is the current one.
+    const o = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) here = e.target.id; else if (here === e.target.id) here = '' }, { rootMargin: '-45% 0px -54% 0px' })
+    for (const [id] of LINKS) o.observe(document.getElementById(id)!)
+    return () => o.disconnect()
+  })
 
   const STEPS = [
     ['Get the code', 'git clone https://github.com/sarankumar1325/insideout && cd insideout'],
@@ -27,11 +37,16 @@
 
 {#snippet gh()}<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>{/snippet}
 
-<header>
+<svelte:window bind:scrollY={y} onkeydown={(e) => e.key === 'Escape' && (menu = false)} />
+
+<header class={{ solid: y > 8 || menu }}>
   <div class="wrap bar">
     <a class="brand" href="#top"><img src={icon} alt="" width="28" height="28" />Insideout</a>
-    <nav aria-label="Main"><a href="#island">Island</a><a href="#features">Features</a><a href="#light">Built in Rust</a><a href="#install">Build it</a></nav>
-    <a class="btn small" href={REPO}>{@render gh()}GitHub</a>
+    <nav id="menu" aria-label="Main" class={{ open: menu }}>{#each LINKS as [id, name]}<a href="#{id}" aria-current={here === id ? 'true' : undefined} onclick={() => (menu = false)}>{name}</a>{/each}</nav>
+    <div class="end">
+      <a class="btn small" href={REPO}>{@render gh()}GitHub</a>
+      <button class="burger" aria-label="Menu" aria-expanded={menu} aria-controls="menu" onclick={() => (menu = !menu)}><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d={menu ? 'M4 4l10 10M14 4L4 14' : 'M2.5 6h13M2.5 12h13'} /></svg></button>
+    </div>
   </div>
 </header>
 
@@ -96,26 +111,34 @@
         <ol>{#each STEPS as [what, cmd]}<li><span>{what}</span><code>{cmd}</code></li>{/each}</ol>
       </figure>
     </div>
+    <div class="close"><Dither from="below" /></div>
   </section>
 </main>
 
-<footer class="wrap">
+<footer>
+  <div class="wrap foot">
   <a class="brand" href="#top"><img src={icon} alt="" width="24" height="24" />Insideout</a>
   <p>Maintained by <a href="https://github.com/sarankumar1325">sarankumar1325</a> and <a href="https://github.com/swsarancodes">swsarancodes</a>. Not affiliated with Apple.</p>
   <a href="{REPO}/blob/main/LICENSE">MIT license</a>
+  </div>
 </footer>
-<div class="close"><Dither from="below" /></div>
 
 <style>
-  header { position: sticky; top: 0; z-index: 10; background: rgb(8 9 10 / 0.82); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
-  .bar { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 560; letter-spacing: -0.012em; }
-  nav { display: flex; gap: 32px; font-size: 14px; color: var(--ink-2); }
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 10; border-bottom: 1px solid transparent; transition: background-color 0.2s, border-color 0.2s; }
+  header.solid { background: var(--bg); border-color: var(--line); }
+  .bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 64px; }
+  .bar .brand { justify-self: start; }
+  .end { justify-self: end; display: flex; align-items: center; gap: 8px; }
+  .burger { display: none; place-items: center; width: 36px; height: 36px; border-radius: 9px; box-shadow: inset 0 0 0 1px var(--line-2); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 560; letter-spacing: -0.012em; white-space: nowrap; }
+  nav { display: flex; gap: 4px; font-size: 14px; color: var(--ink-2); }
+  nav a { padding: 6px 14px; border-radius: 8px; }
+  nav a[aria-current] { color: var(--ink); background: rgb(255 255 255 / 0.07); }
   nav a, footer a { transition: color 0.14s; }
   nav a:hover, footer a:hover { color: var(--ink); }
 
-  .hero { position: relative; isolation: isolate; padding-top: 112px; overflow-x: clip; }
-  .haze { position: absolute; z-index: -1; left: 0; right: 0; top: -65px; height: 860px; }
+  .hero { position: relative; isolation: isolate; padding-top: 177px; overflow-x: clip; }
+  .haze { position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 860px; }
   .intro { margin-bottom: 72px; }
   .intro h1 { max-width: 11em; }
   .intro .lead { margin-top: 24px; max-width: 30ch; color: var(--ink); }
@@ -145,8 +168,8 @@
   dt { margin-top: 12px; color: var(--ink-2); font-size: 15px; }
   .note { font-size: 13px; color: var(--ink-3); margin-top: 32px; }
 
-  .install { margin-bottom: 0; padding: 0 0 128px; }
-  .close { position: relative; height: 360px; }
+  .install { position: relative; isolation: isolate; overflow: clip; margin-bottom: 0; padding-bottom: 240px; }
+  .close { position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: 300px; }
   .needs { margin-top: 20px; font-size: 14px; color: var(--ink-3); max-width: 44ch; }
   .needs a { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
   .term { border-radius: 16px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line-2); overflow: hidden; min-width: 0; }
@@ -159,25 +182,30 @@
   .term span::before { content: counter(step); display: inline-block; width: 20px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
   .term code { display: block; margin: 4px 0 0 20px; font: 400 13px/1.7 ui-monospace, 'SF Mono', Menlo, monospace; color: var(--ink-2); overflow-wrap: anywhere; }
 
-  footer { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-top: 32px; padding-bottom: 24px; font-size: 14px; color: var(--ink-3); position: relative; }
+  footer { border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-3); }
+  .foot { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-top: 28px; padding-bottom: 28px; }
   footer .brand { color: var(--ink); }
   footer p a { color: var(--ink-2); }
 
   @media (max-width: 960px) {
     section { margin-bottom: 112px; }
     section > h2 { margin-bottom: 32px; }
-    .hero { padding-top: 72px; }
+    .hero { padding-top: 137px; }
     .intro { margin-bottom: 48px; }
     .split { grid-template-columns: minmax(0, 1fr); gap: 32px; }
     .states, .pair { grid-template-columns: minmax(0, 1fr); gap: 40px; }
     figure img { height: auto; aspect-ratio: 3 / 2; }
     dl { grid-template-columns: 1fr 1fr; justify-content: stretch; }
     .install { margin-bottom: 0; }
-    nav { display: none; }
+    .bar { grid-template-columns: 1fr auto; }
+    .burger { display: grid; }
+    nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; padding: 8px calc(var(--pad) - 14px) 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
+    nav.open { display: flex; }
+    nav a { padding: 12px 14px; font-size: 16px; }
   }
+  @media (max-width: 800px) { .foot { flex-direction: column; align-items: flex-start; gap: 16px; } .install { padding-bottom: 200px; } }
   @media (max-width: 640px) {
     .more { grid-template-columns: 1fr; }
     .term figcaption, .term ol { padding-left: 16px; padding-right: 16px; }
-    footer { flex-direction: column; align-items: flex-start; }
   }
 </style>

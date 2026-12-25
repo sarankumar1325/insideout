@@ -35,7 +35,7 @@ void main(){
     float wide = smoothstep(700./3., 1100./3., size.x);
     float h = max(uv.y - mix(.44, .32, wide), 0.) / .68;
     float fade = mix(4.5, mix(6., 1.15, smoothstep(.3, .86, uv.x)), wide);
-    m = 1.4 * exp(-h * fade) * smoothstep(0., .22, uv.y) * smoothstep(1., .8, uv.y);
+    m = 1.4 * exp(-h * fade) * smoothstep(0., .22, uv.y) * smoothstep(.95, .6, uv.y);
   }
   vec2 k = (px - ptr.xy) / 60.;
   float v = smoothstep(.27, .6, n) * m + ptr.z * .22 * exp(-dot(k, k));
