@@ -1,0 +1,8 @@
+node_modules
+dist
+target
+.DS_Store
+.claude
+site/public/demo
+src-tauri/gen
+*.tsbuildinfo

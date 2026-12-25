@@ -1,0 +1,37 @@
+[package]
+name = "insideout"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.92"
+publish = false
+
+[lib]
+name = "insideout_lib"
+path = "src/lib.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png", "macos-private-api"] }
+tauri-plugin-notification = "2"
+tauri-plugin-autostart = "2"
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+libc = "0.2"
+rusqlite = { version = "0.37", features = ["bundled"] }
+base64 = "0.22"
+block2 = "0.6"
+objc2 = "0.6"
+objc2-foundation = "0.3"
+objc2-app-kit = "0.3"
+core-foundation = "0.10"
+insideout-sound = { path = "crates/sound" }
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "unwind"
