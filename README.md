@@ -65,7 +65,7 @@ Temperatures by part, fan speed, and the charge left in headphones and mice.
 
 ## Install
 
-There is no prebuilt download yet, so you build it yourself. The first build takes a few minutes.
+There is no download. macOS warns about apps that are not signed with a paid Apple Developer license, and this project does not have one. Instead, you get the code, build it on your own Mac and use that copy. It opens like any other app, and the first build takes a few minutes.
 
 You need a Mac with Apple silicon on macOS 15 or later, plus:
 
@@ -78,10 +78,13 @@ git clone https://github.com/sarankumar1325/insideout
 cd insideout
 pnpm install
 pnpm app
-open src-tauri/target/release/bundle/macos/Insideout.app
+cp -R src-tauri/target/release/bundle/macos/Insideout.app /Applications/
+open /Applications/Insideout.app
 ```
 
-Drag `Insideout.app` to Applications to keep it. It has mainly been used on an M5 MacBook Air, so reports from other Macs are welcome.
+To update, quit Insideout, run `git pull`, delete the copy in Applications, then build and copy it again.
+
+It has mainly been used on an M5 MacBook Air, so reports from other Macs are welcome.
 
 ## Development
 

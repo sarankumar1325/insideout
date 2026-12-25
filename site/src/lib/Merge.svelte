@@ -11,7 +11,7 @@
   let w = $state(0)
   let el: HTMLElement
   const cols = $derived(w > 700 ? 4 : w > 420 ? 3 : 2)
-  const ROW = $derived(cols === 2 ? 26 : 34), H = $derived(Math.ceil(cells.length / cols) * ROW)
+  const ROW = $derived(cols === 2 ? 26 : 28), H = $derived(Math.ceil(cells.length / cols) * ROW)
   const gb = (mb: number) => (mb / 1000).toFixed(1)
   const PARTS = [['34 renderers, one for each tab or extension', rest.reduce((a, b) => a + b, 0)], ['Browser', big[0]], ['Helper (GPU)', big[1]], ['Network Service', big[2]], ['Audio Service', big[3]]] as const
   const starts = cells.map((_, i) => all.slice(0, i).reduce((a, b) => a + b, 0) / total)

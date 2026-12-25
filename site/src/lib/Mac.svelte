@@ -42,7 +42,7 @@
   </div>
 </div>
 {#if live}
-  <p class="hint"><button onclick={toggle}>{mode === 'open' ? 'Close the island' : 'Open the island'}</button> or move your pointer to the notch. This is the app’s real interface, running on sample data</p>
+  <p class="hint"><button onclick={toggle}>{mode === 'open' ? 'Close the island' : 'Open the island'}</button> or hover the notch. It’s live, with sample data</p>
 {/if}
 
 <style>
